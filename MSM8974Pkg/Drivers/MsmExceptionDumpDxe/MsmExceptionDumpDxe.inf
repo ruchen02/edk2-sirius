@@ -1,0 +1,36 @@
+## @file
+#  Verbose ARM32 exception dumper for the MSM8974 port.
+#
+#  Copyright (c) 2026, the MSM8974 port contributors
+#  SPDX-License-Identifier: BSD-2-Clause-Patent
+##
+
+[Defines]
+  INF_VERSION                    = 0x00010005
+  BASE_NAME                      = MsmExceptionDumpDxe
+  FILE_GUID                      = 7d2f4c19-3b8e-4a52-9f61-5c8d0e2b7a34
+  MODULE_TYPE                    = DXE_DRIVER
+  VERSION_STRING                 = 1.0
+  ENTRY_POINT                    = MsmExceptionDumpInitialize
+
+[Sources]
+  MsmExceptionDumpDxe.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+  ArmPkg/ArmPkg.dec
+  MdeModulePkg/MdeModulePkg.dec
+
+[LibraryClasses]
+  ArmLib
+  CpuExceptionHandlerLib
+  DebugLib
+  SerialPortLib
+  UefiBootServicesTableLib
+  UefiDriverEntryPoint
+
+[Protocols]
+  gEfiCpuArchProtocolGuid
+
+[Depex]
+  gEfiCpuArchProtocolGuid

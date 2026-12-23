@@ -1,0 +1,41 @@
+## @file
+#  Publish the bootloader's device tree as the UEFI FDT configuration table.
+#
+#  Copyright (c) 2026, the MSM8974 port contributors
+#  SPDX-License-Identifier: BSD-2-Clause-Patent
+##
+
+[Defines]
+  INF_VERSION                    = 0x00010005
+  BASE_NAME                      = FdtDxe
+  FILE_GUID                      = 3f0a1c62-5d84-4b19-a7e3-6c2d1b8f4a66
+  MODULE_TYPE                    = DXE_DRIVER
+  VERSION_STRING                 = 1.0
+  ENTRY_POINT                    = FdtDxeEntryPoint
+
+[Sources]
+  FdtDxe.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+  EmbeddedPkg/EmbeddedPkg.dec
+  MSM8974Pkg/MSM8974Pkg.dec
+
+[LibraryClasses]
+  BaseLib
+  DebugLib
+  IoLib
+  MemoryAllocationLib
+  PcdLib
+  UefiBootServicesTableLib
+  UefiDriverEntryPoint
+  UefiLib
+
+[Guids]
+  gFdtTableGuid
+
+[Pcd]
+  gMSM8974PkgTokenSpaceGuid.PcdFdtAddress
+
+[Depex]
+  TRUE

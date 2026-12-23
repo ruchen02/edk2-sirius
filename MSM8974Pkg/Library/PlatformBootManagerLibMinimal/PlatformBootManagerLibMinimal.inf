@@ -1,0 +1,75 @@
+## @file
+#  Minimal PlatformBootManagerLib for the SPI-panel console bring-up.
+#
+#  The stock platform boot manager connects USB hubs/keyboards and touches
+#  hardware that is not ready yet, which blocks the boot before BDS reports
+#  anything. This instance does the bare minimum and starts the internal UEFI
+#  Shell so its output can be driven on the SPI panel console.
+#
+#  Copyright (c) 2026, FIXME
+#
+#  SPDX-License-Identifier: BSD-2-Clause-Patent
+#
+##
+
+[Defines]
+  INF_VERSION                    = 0x00010005
+  BASE_NAME                      = PlatformBootManagerLibMinimal
+  FILE_GUID                      = 8c1d9e52-4a77-4b2c-9f3a-6d1e5b7c8a21
+  MODULE_TYPE                    = DXE_DRIVER
+  VERSION_STRING                 = 1.0
+  LIBRARY_CLASS                  = PlatformBootManagerLib
+
+[Sources]
+  PlatformBootManagerMin.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+  EmbeddedPkg/EmbeddedPkg.dec
+  ArmPkg/ArmPkg.dec
+  MdeModulePkg/MdeModulePkg.dec
+  ShellPkg/ShellPkg.dec
+  MSM8974Pkg/MSM8974Pkg.dec
+
+[LibraryClasses]
+  ArmLib
+  IoLib
+  BaseLib
+  BaseMemoryLib
+  DebugLib
+  DevicePathLib
+  IoLib
+  MemoryAllocationLib
+  PcdLib
+  SerialPortLib
+  TimerLib
+  UefiBootManagerLib
+  UefiBootServicesTableLib
+  UefiLib
+  DxeServicesLib
+
+[FixedPcd]
+  gMSM8974PkgTokenSpaceGuid.PcdSpiPanelTextOut
+  gMSM8974PkgTokenSpaceGuid.PcdAutobootGrub
+
+[Protocols]
+  gEfiShellProtocolGuid
+  gEfiSerialIoProtocolGuid
+  gEfiSimpleTextOutProtocolGuid
+  gEfiSimpleTextInProtocolGuid
+  gEfiSimpleTextInputExProtocolGuid
+  gQcomPm8x41ProtocolGuid
+  gEfiSimpleFileSystemProtocolGuid
+  gEfiBlockIoProtocolGuid
+  gEfiLoadedImageProtocolGuid
+  gEfiDevicePathProtocolGuid
+  gEfiTimerArchProtocolGuid
+
+[Guids]
+  gUefiShellFileGuid
+  gFdtTableGuid
+  gEfiConsoleOutDeviceGuid
+  gEfiFileInfoGuid
+
+[Depex]
+  TRUE

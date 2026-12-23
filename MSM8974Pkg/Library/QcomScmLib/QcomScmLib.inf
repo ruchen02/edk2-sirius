@@ -1,0 +1,29 @@
+#
+#  SCM (secure channel manager) calls into the MSM8974's secure world.
+#
+#  Copyright (c) 2026, the MSM8974 port contributors
+#  SPDX-License-Identifier: BSD-2-Clause-Patent
+#
+[Defines]
+  INF_VERSION                    = 0x0001001a
+  BASE_NAME                      = QcomScmLib
+  FILE_GUID                      = 8cb9ed48-6a01-4f6c-9d43-1e9b1a3a1c07
+  MODULE_TYPE                    = BASE
+  VERSION_STRING                 = 1.0
+  LIBRARY_CLASS                  = QcomScmLib
+
+[Sources]
+  QcomScmLib.c
+
+[Packages]
+  ArmPkg/ArmPkg.dec
+  MdePkg/MdePkg.dec
+  MSM8974Pkg/MSM8974Pkg.dec
+
+[LibraryClasses]
+  ArmSmcLib
+  BaseMemoryLib
+  CacheMaintenanceLib
+  DebugLib
+  MemoryAllocationLib
+  UefiBootServicesTableLib

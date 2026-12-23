@@ -1,0 +1,46 @@
+## @file
+#  UART console: Simple Text Out and Simple Text In over SerialPortLib.
+#
+#  Replaces TerminalDxe, whose OutputString is silent on this platform even
+#  though EFI_SERIAL_IO_PROTOCOL.Write underneath it works (see the comments in
+#  MsmUartConsoleDxe.c).
+#
+#  Copyright (c) 2026, the MSM8974 port contributors
+#  SPDX-License-Identifier: BSD-2-Clause-Patent
+##
+
+[Defines]
+  INF_VERSION                    = 0x00010005
+  BASE_NAME                      = MsmUartConsoleDxe
+  FILE_GUID                      = 5a2c8f14-6d93-4b7e-a1c5-9e3d2715b864
+  MODULE_TYPE                    = DXE_DRIVER
+  VERSION_STRING                 = 1.0
+  ENTRY_POINT                    = MsmUartConsoleEntryPoint
+
+[Sources]
+  MsmUartConsoleDxe.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+  MSM8974Pkg/MSM8974Pkg.dec
+
+[LibraryClasses]
+  BaseLib
+  DebugLib
+  MemoryAllocationLib
+  PcdLib
+  SerialPortLib
+  UefiBootServicesTableLib
+  UefiDriverEntryPoint
+
+[Pcd]
+  gMSM8974PkgTokenSpaceGuid.PcdUartRxTest
+
+[Protocols]
+  gEfiDevicePathProtocolGuid           ## CONSUMES
+  gEfiSimpleTextOutProtocolGuid        ## PRODUCES
+  gEfiSimpleTextInProtocolGuid         ## PRODUCES
+  gEfiSimpleTextInputExProtocolGuid    ## PRODUCES
+
+[Depex]
+  TRUE

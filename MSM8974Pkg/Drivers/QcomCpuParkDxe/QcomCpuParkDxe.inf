@@ -1,0 +1,40 @@
+#
+#  Secondary CPU bring-up for MSM8974: the ACPI parking protocol's firmware side.
+#
+#  Copyright (c) 2026, the MSM8974 port contributors
+#  SPDX-License-Identifier: BSD-2-Clause-Patent
+#
+[Defines]
+  INF_VERSION                    = 0x0001001a
+  BASE_NAME                      = QcomCpuParkDxe
+  FILE_GUID                      = 4d5a1cbb-6f2e-4b5a-9f0d-2c7a5f4c1e88
+  MODULE_TYPE                    = DXE_DRIVER
+  VERSION_STRING                 = 1.0
+  ENTRY_POINT                    = QcomCpuParkEntryPoint
+
+[Sources]
+  QcomCpuParkDxe.c
+
+[Sources.ARM]
+  QcomCpuParkTrampoline.S
+
+[Packages]
+  ArmPkg/ArmPkg.dec
+  MdePkg/MdePkg.dec
+  MSM8974Pkg/MSM8974Pkg.dec
+
+[LibraryClasses]
+  BaseMemoryLib
+  CacheMaintenanceLib
+  DebugLib
+  IoLib
+  PcdLib
+  QcomScmLib
+  TimerLib
+  UefiDriverEntryPoint
+
+[Pcd]
+  gMSM8974PkgTokenSpaceGuid.PcdReleaseSecondaryCores
+
+[Depex]
+  TRUE

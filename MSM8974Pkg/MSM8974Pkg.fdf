@@ -1,0 +1,216 @@
+#
+#  Firmware description for MSM8974 (Snapdragon 800/801).
+#
+#  The FD is linked at 0x7CC00000 - the same DRAM window the MSM8974 Lumia 930
+#  EDK2 port uses, i.e. just below the TrustZone carve-out at 0x7D000000 and
+#  well clear of the low DRAM the Qualcomm boot chain stages images in.
+#  BootShim (BootShim/UEFI_BASE) has to relocate the payload to exactly this
+#  address, and PcdFdBaseAddress/PcdFdSize must match it.
+#
+#  Copyright (c) 2018, Linaro Limited. All rights reserved.
+#  Copyright (c) 2026, the MSM8974 port contributors
+#  SPDX-License-Identifier: BSD-2-Clause-Patent
+#
+
+################################################################################
+#
+# FD Section
+#
+################################################################################
+
+[FD.MSM8974PKG_UEFI]
+BaseAddress   = 0x7CC00000|gArmTokenSpaceGuid.PcdFdBaseAddress  # The base address of the firmware in DRAM.
+Size          = 0x00100000|gArmTokenSpaceGuid.PcdFdSize         # The size in bytes of the firmware volume.
+ErasePolarity = 1
+
+# This one is tricky, it must be: BlockSize * NumBlocks = Size
+BlockSize     = 0x00001000
+NumBlocks     = 0x100
+
+################################################################################
+#
+# Following are lists of FD Region layout which correspond to the locations of different
+# images within the flash device.
+#
+################################################################################
+
+0x00000000|0x00100000
+
+gArmTokenSpaceGuid.PcdFvBaseAddress|gArmTokenSpaceGuid.PcdFvSize
+FV = FVMAIN_COMPACT
+
+
+################################################################################
+#
+# FV Section
+#
+################################################################################
+
+[FV.FvMain]
+BlockSize          = 0x40
+NumBlocks          = 0         # This FV gets compressed so make it just big enough
+FvAlignment        = 8         # FV alignment and FV attributes setting.
+ERASE_POLARITY     = 1
+MEMORY_MAPPED      = TRUE
+STICKY_WRITE       = TRUE
+LOCK_CAP           = TRUE
+LOCK_STATUS        = TRUE
+WRITE_DISABLED_CAP = TRUE
+WRITE_ENABLED_CAP  = TRUE
+WRITE_STATUS       = TRUE
+WRITE_LOCK_CAP     = TRUE
+WRITE_LOCK_STATUS  = TRUE
+READ_DISABLED_CAP  = TRUE
+READ_ENABLED_CAP   = TRUE
+READ_STATUS        = TRUE
+READ_LOCK_CAP      = TRUE
+READ_LOCK_STATUS   = TRUE
+
+  APRIORI DXE {
+    INF MdeModulePkg/Universal/PCD/Dxe/Pcd.inf
+  }
+
+  INF MdeModulePkg/Core/Dxe/DxeMain.inf
+
+  #
+  # PI DXE Drivers producing Architectural Protocols (EFI Services)
+  #
+  INF ArmPkg/Drivers/CpuDxe/CpuDxe.inf
+  INF MdeModulePkg/Core/RuntimeDxe/RuntimeDxe.inf
+  INF MdeModulePkg/Universal/SecurityStubDxe/SecurityStubDxe.inf
+  INF MdeModulePkg/Universal/CapsuleRuntimeDxe/CapsuleRuntimeDxe.inf
+  INF EmbeddedPkg/EmbeddedMonotonicCounter/EmbeddedMonotonicCounter.inf
+  INF MdeModulePkg/Universal/ResetSystemRuntimeDxe/ResetSystemRuntimeDxe.inf
+  INF EmbeddedPkg/RealTimeClockRuntimeDxe/RealTimeClockRuntimeDxe.inf
+  INF EmbeddedPkg/MetronomeDxe/MetronomeDxe.inf
+
+  #
+  # Console over the debug UART
+  #
+  INF MdeModulePkg/Universal/Console/ConPlatformDxe/ConPlatformDxe.inf
+  INF MdeModulePkg/Universal/Console/ConSplitterDxe/ConSplitterDxe.inf
+  # TerminalDxe turns the serial port into a Simple Text In/Out console.
+  # Without it ConSplitter has no text output device at all, so the Shell runs
+  # with a null console and prints nothing (the boot manager still printed,
+  # because it writes to the UART directly). The MSM8905 port left it out
+  # because its console was its own panel driver.
+  # TerminalDxe binds but its OutputString is silent on this platform;
+  # MSM8974Pkg/Drivers/MsmUartConsoleDxe provides the console instead.
+  #INF MdeModulePkg/Universal/Console/TerminalDxe/TerminalDxe.inf
+  INF MdeModulePkg/Universal/SerialDxe/SerialDxe.inf
+
+  INF ArmPkg/Drivers/ArmGic/ArmGicDxe.inf
+  INF ArmPkg/Drivers/TimerDxe/TimerDxe.inf
+
+  INF MdeModulePkg/Universal/WatchdogTimerDxe/WatchdogTimer.inf
+
+  INF MdeModulePkg/Universal/PCD/Dxe/Pcd.inf
+
+  #
+  # SoC Drivers (Qcom)
+  #
+  INF MSM8974Pkg/Drivers/GpioTlmmDxe/GpioTlmmDxe.inf
+  INF MSM8974Pkg/Drivers/GpioTlmmInterruptDxe/GpioTlmmInterruptDxe.inf
+  INF MSM8974Pkg/Drivers/SpmiDxe/SpmiDxe.inf
+  INF MSM8974Pkg/Drivers/Pm8x41Dxe/Pm8x41Dxe.inf
+  INF MSM8974Pkg/Drivers/ClockDxe/ClockDxe.inf
+  INF MSM8974Pkg/Drivers/SdhciMMCHSDxe/SdhciMMCHS.inf
+
+  #
+  # Platform Dxes
+  #
+  INF MSM8974Pkg/Drivers/MSM8974PkgDxe/MSM8974PkgDxe.inf
+  # Graphics Output Protocol over the live MDP5 buffer (see MsmGopDxe.c).
+  INF MSM8974Pkg/Drivers/MsmGopDxe/MsmGopDxe.inf
+  # Secondary cores: registers their entry point with the secure world and
+  # publishes the parking page the OS will hand them through.
+  # See docs/PSCI-PARKING.md.
+  INF MSM8974Pkg/Drivers/QcomCpuParkDxe/QcomCpuParkDxe.inf
+  INF MSM8974Pkg/Drivers/MsmExceptionDumpDxe/MsmExceptionDumpDxe.inf
+  INF MSM8974Pkg/Drivers/MsmPanelTextOutDxe/MsmPanelTextOutDxe.inf
+  INF MSM8974Pkg/Drivers/MsmUartConsoleDxe/MsmUartConsoleDxe.inf
+  # Publishes the device tree the bootloader staged (and any '\dtb' from the
+  # boot medium) as the UEFI FDT configuration table.
+  INF MSM8974Pkg/Drivers/FdtDxe/FdtDxe.inf
+
+  #
+  # FAT filesystem + GPT/MBR partitioning
+  #
+  INF MdeModulePkg/Universal/Disk/DiskIoDxe/DiskIoDxe.inf
+  INF MdeModulePkg/Universal/Disk/PartitionDxe/PartitionDxe.inf
+  INF FatPkg/EnhancedFatDxe/Fat.inf
+  INF MdeModulePkg/Universal/Disk/UnicodeCollation/EnglishDxe/EnglishDxe.inf
+  INF MdeModulePkg/Universal/Variable/RuntimeDxe/VariableRuntimeDxe.inf
+
+  INF MdeModulePkg/Universal/HiiDatabaseDxe/HiiDatabaseDxe.inf
+
+  #
+  # ACPI Support (no tables are shipped yet, see docs/PORTING-NOTES.md)
+  #
+  INF MdeModulePkg/Universal/Acpi/AcpiTableDxe/AcpiTableDxe.inf
+  INF MdeModulePkg/Universal/Acpi/AcpiPlatformDxe/AcpiPlatformDxe.inf
+  INF MdeModulePkg/Universal/Acpi/BootGraphicsResourceTableDxe/BootGraphicsResourceTableDxe.inf
+
+  #
+  # SMBIOS Support
+  #
+  INF MSM8974Pkg/Drivers/SmbiosPlatformDxe/SmbiosPlatformDxe.inf
+  INF MdeModulePkg/Universal/SmbiosDxe/SmbiosDxe.inf
+
+  #
+  # UEFI applications
+  #
+  INF ShellPkg/Application/Shell/Shell.inf
+
+  #
+  # Bds
+  #
+  INF MdeModulePkg/Universal/PrintDxe/PrintDxe.inf
+  INF MdeModulePkg/Universal/DevicePathDxe/DevicePathDxe.inf
+  INF MdeModulePkg/Universal/DriverHealthManagerDxe/DriverHealthManagerDxe.inf
+  INF MdeModulePkg/Universal/BdsDxe/BdsDxe.inf
+
+  #
+  # ACPI tables. Generated by scripts/build_acpi.py (which validates them) and
+  # published by AcpiPlatformDxe, which looks for the file named by
+  # PcdAcpiTableStorageFile - the GUID below is that PCD's default value.
+  # Windows on ARM takes its hardware description from ACPI alone, so this is
+  # what an OS gets; the device tree published by FdtDxe is for Linux.
+  #
+  FILE FREEFORM = 7E374E25-8E01-4FEE-87F2-390C23C606CD {
+    SECTION RAW = MSM8974Pkg/AcpiTables/DSDT.aml
+    SECTION RAW = MSM8974Pkg/AcpiTables/FACP.aml
+    SECTION RAW = MSM8974Pkg/AcpiTables/FACS.aml
+    SECTION RAW = MSM8974Pkg/AcpiTables/MADT.aml
+    SECTION RAW = MSM8974Pkg/AcpiTables/GTDT.aml
+    SECTION RAW = MSM8974Pkg/AcpiTables/DBG2.aml
+    SECTION UI = "AcpiTables"
+  }
+
+[FV.FVMAIN_COMPACT]
+FvAlignment        = 8
+ERASE_POLARITY     = 1
+MEMORY_MAPPED      = TRUE
+STICKY_WRITE       = TRUE
+LOCK_CAP           = TRUE
+LOCK_STATUS        = TRUE
+WRITE_DISABLED_CAP = TRUE
+WRITE_ENABLED_CAP  = TRUE
+WRITE_STATUS       = TRUE
+WRITE_LOCK_CAP     = TRUE
+WRITE_LOCK_STATUS  = TRUE
+READ_DISABLED_CAP  = TRUE
+READ_ENABLED_CAP   = TRUE
+READ_STATUS        = TRUE
+READ_LOCK_CAP      = TRUE
+READ_LOCK_STATUS   = TRUE
+
+  INF MSM8974Pkg/PrePi/PrePi.inf
+
+  FILE FV_IMAGE = 9E21FD93-9C72-4c15-8C4B-E77F1DB2D792 {
+    SECTION GUIDED EE4E5898-3914-4259-9D6E-DC7BD79403CF PROCESSING_REQUIRED = TRUE {
+      SECTION FV_IMAGE = FVMAIN
+    }
+  }
+
+!include MSM8974Pkg/CommonFdf.fdf.inc

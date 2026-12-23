@@ -1,0 +1,45 @@
+## @file
+#  Text console on the MSM8974 panel: draws into the framebuffer the bootloader's
+#  MDP5 splash pipeline is still scanning out.
+#
+#  Copyright (c) 2026, the MSM8974 port contributors
+#  SPDX-License-Identifier: BSD-2-Clause-Patent
+##
+
+[Defines]
+  INF_VERSION                    = 0x00010005
+  BASE_NAME                      = MsmPanelTextOutDxe
+  FILE_GUID                      = 4d7b2e91-58c3-4a6f-9e10-8b5a3c2d7f64
+  MODULE_TYPE                    = DXE_DRIVER
+  VERSION_STRING                 = 1.0
+  ENTRY_POINT                    = MsmPanelTextOutEntryPoint
+
+[Sources]
+  MsmPanelTextOutDxe.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+  ArmPkg/ArmPkg.dec
+  MSM8974Pkg/MSM8974Pkg.dec
+
+[LibraryClasses]
+  ArmLib
+  CacheMaintenanceLib
+  BaseLib
+  BaseMemoryLib
+  DebugLib
+  IoLib
+  MemoryAllocationLib
+  UefiBootServicesTableLib
+  UefiDriverEntryPoint
+
+[Protocols]
+  gEfiSimpleTextOutProtocolGuid ## PRODUCES
+  gEfiDevicePathProtocolGuid   ## CONSUMES
+
+[FixedPcd]
+  gMSM8974PkgTokenSpaceGuid.PcdSpiPanelTextOut
+  gMSM8974PkgTokenSpaceGuid.PcdPanelTextScale
+
+[Depex]
+  TRUE

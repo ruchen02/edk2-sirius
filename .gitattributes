@@ -1,0 +1,20 @@
+# Firmware and build tooling must keep LF line endings: the sources are built
+# on Linux/WSL and CRLF breaks the shell scripts, the DSC/FDF parsers and the
+# GCC assembler.
+*.sh text eol=lf
+*.py text eol=lf
+makefile text eol=lf
+mkbootimg text eol=lf
+*.c text eol=lf
+*.h text eol=lf
+*.S text eol=lf
+*.ld text eol=lf
+*.dsc text eol=lf
+*.dsc.inc text eol=lf
+*.fdf text eol=lf
+*.fdf.inc text eol=lf
+*.dec text eol=lf
+*.inf text eol=lf
+*.uni text eol=lf
+*.md text eol=lf
+.gitignore text eol=lf

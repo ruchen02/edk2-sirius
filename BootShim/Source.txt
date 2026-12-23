@@ -1,0 +1,17 @@
+BootShim - copies the EDK2 firmware volume to its link address and jumps to it.
+
+The code is the same position-independent shim used by the MSM8905/MSM8909
+EDK2 ports (which in turn come from imbushuo's boot-shim):
+  * https://github.com/WOA-Project/SurfaceDuoPkg/tree/main/BootShim
+  * https://github.com/idaviden/kaikidan/blob/linaro-release/iPhone4Pkg/bl.s
+
+It is linked at _start = 0x00008000 relative to whatever address the
+bootloader loaded the image at (LK loads a 32-bit boot image kernel at
+DRAM base + 0x8000), relocates the payload to UEFI_BASE and branches there.
+
+For MSM8974:
+  UEFI_BASE = 0x7CC00000
+  UEFI_SIZE = 0x00100000
+
+Build with "make" (defaults) or override, e.g.
+  make UEFI_BASE=0x7CC00000 UEFI_SIZE=0x00100000

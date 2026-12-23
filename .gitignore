@@ -1,0 +1,71 @@
+# Build outputs
+Build/
+workspace/
+*.o
+*.d
+*.efi
+*.map
+
+# Generated firmware images and packaging intermediates
+# Generated images (also copied to out/ for flashing from Windows)
+*.img
+*.bin
+*.bin.gz
+*-kernel
+*.fd
+*.FD
+
+# Stock images and pieces extracted from them (device-originals/)
+device-originals/*.img
+device-originals/*.bin
+device-originals/*.dtb
+device-originals/*.json
+device-originals/*-kernel
+device-originals/*-ramdisk
+
+# Vendor firmware lifted out of a phone image (Lumia partitions, ACPI tables,
+# FFU partitions): kept locally for reference, never committed.
+device-originals/
+*.aml
+!MSM8974Pkg/AcpiTables/*.aml
+
+# Cloned third-party sources used for reference while porting
+refs/
+
+# Python bytecode from the scripts/ helpers
+__pycache__/
+*.pyc
+
+# Local backups of the phone. These contain TA (device keys) and personal data:
+# they must never be committed or shared.
+device-backup/
+
+# BootShim build outputs (rebuilt by scripts/d6503.sh)
+BootShim/BootShim.bin
+BootShim/BootShim.elf
+
+# Large binary archives
+*.tar.gz
+*.zip
+*.7z
+
+# Local logs / scratch
+*.log
+/tmp/
+.~*
+
+# Editor / OS noise
+.DS_Store
+Thumbs.db
+.vscode/
+*.swp
+
+# Vendor firmware packages (Lumia FFUs) - large and copyrighted
+*.ffu
+# A shell redirect during builds has dropped a build log here as a file named
+# '16'; never something we want committed.
+/16
+
+# Private bring-up notes (kept locally, not published)
+docs/*.md
+MSM8974Pkg/README.md

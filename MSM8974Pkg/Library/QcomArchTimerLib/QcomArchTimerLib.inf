@@ -1,0 +1,34 @@
+#/** @file
+#  TimerLib for MSM8974: like ArmPkg's ArmArchTimerLib, but the constructor
+#  never writes CNTFRQ (secure-world register on this SoC) and the reported
+#  frequency falls back to PcdArmArchTimerFreqInHz.
+#
+#  Copyright (c) 2026, the MSM8974 port contributors
+#  SPDX-License-Identifier: BSD-2-Clause-Patent
+#**/
+
+[Defines]
+  INF_VERSION                    = 0x00010005
+  BASE_NAME                      = QcomArchTimerLib
+  FILE_GUID                      = 8c6a1d74-2f3b-4a9e-8d51-7b0e4c2f9a13
+  MODULE_TYPE                    = BASE
+  VERSION_STRING                 = 1.0
+  LIBRARY_CLASS                  = TimerLib
+  CONSTRUCTOR                    = TimerConstructor
+
+[Sources]
+  QcomArchTimerLib.c
+
+[Packages]
+  MdePkg/MdePkg.dec
+  ArmPkg/ArmPkg.dec
+
+[LibraryClasses]
+  ArmLib
+  BaseLib
+  DebugLib
+  PcdLib
+  ArmGenericTimerCounterLib
+
+[Pcd]
+  gArmTokenSpaceGuid.PcdArmArchTimerFreqInHz
